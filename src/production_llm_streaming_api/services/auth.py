@@ -1,0 +1,39 @@
+from fastapi import FastAPI, Depends
+from ..schemas.register import Register
+
+async def create_user(payload: Register):
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
