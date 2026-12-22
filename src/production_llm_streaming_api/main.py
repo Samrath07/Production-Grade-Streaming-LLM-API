@@ -1,15 +1,34 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from .database.database import Base, engine, get_db
 
 
-app = FastAPI(
-    title="Production grade Streaming LLM API",
-    description="LLM streaming API"
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield
+    await engine.dispose()
 
-)
 
-@app.include_router('auth')
-@app.include_router('users')
+app = FastAPI(lifespan=lifespan)
 
-@app.get('/')
-async def home():
-    return "Server is running at port: 8080"
+DbSession = Annotated[AsyncSession, Depends(get_db)]
+
+
+@app.get("/health/db")
+async def db_healthcheck(db: DbSession):
+    result = await db.execute(text("SELECT 1"))
+    
+    return {"status": "connected", "result": result.scalar()}
+
+
+# @app.get("/items")
+# async def list_items(db: DbSession):
+#     result = await db.execute(select(Item))
+#     return result.scalars().all()
