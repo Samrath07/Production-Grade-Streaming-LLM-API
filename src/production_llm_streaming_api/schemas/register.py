@@ -1,14 +1,11 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 
 
 class Register(BaseModel):
-    email: str
+    email: EmailStr
     password: str
 
-class Login(BaseModel):
-    email:str
+class RegisterResponse(BaseModel):
+    id: int
+    email:EmailStr
     password:str
-
-class LoginResponse(BaseModel):
-    email: str
-    token:str

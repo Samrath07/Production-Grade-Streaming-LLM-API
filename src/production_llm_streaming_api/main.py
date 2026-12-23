@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .database.database import Base, engine, get_db
+from .routes import users
 
 
 @asynccontextmanager
@@ -18,14 +19,13 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-DbSession = Annotated[AsyncSession, Depends(get_db)]
+app.include_router(users.router)
 
-
-@app.get("/health/db")
-async def db_healthcheck(db: DbSession):
-    result = await db.execute(text("SELECT 1"))
+# @app.get("/health/db")
+# async def db_healthcheck(db: DbSession):
+#     result = await db.execute(text("SELECT 1"))
     
-    return {"status": "connected", "result": result.scalar()}
+#     return {"status": "connected", "result": result.scalar()}
 
 
 # @app.get("/items")
