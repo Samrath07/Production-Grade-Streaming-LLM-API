@@ -6,6 +6,6 @@ class Register(BaseModel):
     password: str
 
 class RegisterResponse(BaseModel):
-    id: int
-    email:EmailStr
-    password:str
+    message: str
+    user_id:int
+    email:str
