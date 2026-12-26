@@ -2,7 +2,6 @@ from fastapi import APIRouter,HTTPException, Depends,status
 from ..schemas.register import Register, RegisterResponse
 from ..services.users import create_user as create_user_
 from ..database.database import get_db,AsyncSession
-from typing import Annotated
 import logging
 
 router = APIRouter()

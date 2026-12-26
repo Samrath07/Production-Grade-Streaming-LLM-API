@@ -20,15 +20,3 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 app.include_router(users.router)
-
-# @app.get("/health/db")
-# async def db_healthcheck(db: DbSession):
-#     result = await db.execute(text("SELECT 1"))
-    
-#     return {"status": "connected", "result": result.scalar()}
-
-
-# @app.get("/items")
-# async def list_items(db: DbSession):
-#     result = await db.execute(select(Item))
-#     return result.scalars().all()
