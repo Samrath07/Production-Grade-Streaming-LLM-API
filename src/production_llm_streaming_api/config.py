@@ -15,6 +15,7 @@ class Settings(BaseSettings):
         default=5433,
         validation_alias="POSTGRES_PORT",
     )
+    jwt_secret:str
 
     model_config = SettingsConfigDict(
         env_file=str(ENV_FILE),

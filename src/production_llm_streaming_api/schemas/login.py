@@ -1,10 +1,12 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 
 
-class Login(BaseModel):
+class LoginSchema(BaseModel):
     email:str
     password:str
 
-class LoginResponse(BaseModel):
-    email: str
-    token:str
+
+class TokenResponse(BaseModel):
+    email:EmailStr
+    access_token : str
+    token_type : str = 'bearer'

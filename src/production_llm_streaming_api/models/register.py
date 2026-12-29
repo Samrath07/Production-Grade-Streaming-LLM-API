@@ -3,7 +3,7 @@ from ..database.database import Base
 from sqlalchemy import Column, Integer, String, VARCHAR
 from sqlalchemy.orm import Mapped, mapped_column
 
-class UserRegister(Base):
+class User(Base):
     __tablename__="users"
     id: Mapped[int] = mapped_column(
         Integer,
