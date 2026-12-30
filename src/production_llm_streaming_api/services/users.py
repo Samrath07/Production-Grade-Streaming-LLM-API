@@ -28,7 +28,7 @@ def verify_password(plain_password:str,hashed_password:str) -> bool:
     return password_hash.verify(plain_password,hashed_password)
 
 def create_access_token(subject: str, secret_key: str) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=float(ACCESS_TOKEN_EXPIRE_MINUTES))  #
+    expire = datetime.now(timezone.utc) + timedelta(minutes=float(ACCESS_TOKEN_EXPIRE_MINUTES)) 
     payload = {"sub": subject, "exp": expire}  
     return jwt.encode(payload, secret_key, algorithm=ALGORITHM)
 
@@ -72,19 +72,16 @@ async def create_user(payload: RegisterSchema, db: AsyncSession):
 
 
 async def user_logIn(payload : LoginSchema, db: AsyncSession):
-    try:
-        email = payload.email.strip().lower()
-        user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
+    email = payload.email.strip().lower()
+    user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
 
-        if not user or not verify_password(payload.password,user.password):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid email! ",
-                headers={"WWW-Authenticate": "Bearer"}
-            )
-        return {"access_token": create_access_token(user.id,SECRET_KEY), "email": email}
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=e)
+    if not user or not verify_password(payload.password, user.password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return {"access_token": create_access_token(str(user.id), SECRET_KEY), "email": email}
 
     
     

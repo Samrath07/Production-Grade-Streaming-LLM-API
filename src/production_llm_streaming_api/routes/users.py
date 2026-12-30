@@ -34,9 +34,11 @@ async def user_authentication(payload:LoginSchema, db: AsyncSession = Depends(ge
     try:
         response = await user_logIn(payload, db)
         return response 
-    except Exception as e:
+    except HTTPException:
+        raise
+    except Exception:
         logger.exception("Error occurred while logging.")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
+            detail="Internal server error",
         )
