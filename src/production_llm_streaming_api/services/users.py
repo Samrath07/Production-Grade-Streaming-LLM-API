@@ -5,19 +5,14 @@ from fastapi.security import OAuth2PasswordBearer
 from pwdlib import PasswordHash
 import jwt
 from datetime import datetime, timedelta, timezone
-import os
-from dotenv import load_dotenv
 from ..schemas.login import LoginSchema
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException, status
+from ..config import settings
 
-load_dotenv()
 password_hash = PasswordHash.recommended()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
-ACCESS_TOKEN_EXPIRE_MINUTES = os.getenv('ACCESS_TOKEN_EXPIRE_MINUTES')
-ALGORITHM = os.getenv('ALGORITHM')
-SECRET_KEY = os.getenv('JWT_SECRET')
 
 
 
@@ -27,10 +22,16 @@ def hash_password(plain_password: str) -> str:
 def verify_password(plain_password:str,hashed_password:str) -> bool:
     return password_hash.verify(plain_password,hashed_password)
 
-def create_access_token(subject: str, secret_key: str) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=float(ACCESS_TOKEN_EXPIRE_MINUTES)) 
+def create_access_token(subject: str) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(
+        minutes=settings.access_token_expire_minutes
+    )
     payload = {"sub": subject, "exp": expire}  
-    return jwt.encode(payload, secret_key, algorithm=ALGORITHM)
+    return jwt.encode(
+        payload,
+        settings.jwt_secret.get_secret_value(),
+        algorithm=settings.jwt_algorithm,
+    )
 
 async def create_user(payload: RegisterSchema, db: AsyncSession):
 
@@ -81,7 +82,7 @@ async def user_logIn(payload : LoginSchema, db: AsyncSession):
             detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return {"access_token": create_access_token(str(user.id), SECRET_KEY), "email": email}
+    return {"access_token": create_access_token(str(user.id)), "email": email}
 
     
     
