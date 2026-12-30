@@ -9,6 +9,7 @@ import os
 from dotenv import load_dotenv
 from ..schemas.login import LoginSchema
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException, status
 
 load_dotenv()
@@ -36,11 +37,11 @@ async def create_user(payload: RegisterSchema, db: AsyncSession):
     try:
         email = payload.email.strip().lower()
         exists = await db.execute(select(User).where(User.email == email))
-        if exists:
-            raise HTTPException(status_code=400, detail="Email already registered")
+        if exists.scalar_one_or_none():
+            raise ValueError("Email already registered")
         hashed_password = hash_password(payload.password)
         user = User(
-            email=payload.email,
+            email=email,
             password=hashed_password
         )
 
@@ -55,6 +56,16 @@ async def create_user(payload: RegisterSchema, db: AsyncSession):
             "email": user.email
         }
 
+    except IntegrityError as e:
+        await db.rollback()
+        constraint_name = getattr(e.orig, "constraint_name", None)
+        if constraint_name is None:
+            constraint_name = getattr(
+                getattr(e.orig, "diag", None), "constraint_name", None
+            )
+        if constraint_name == "uq_users_email":
+            raise ValueError("Email already registered") from e
+        raise
     except Exception:
         await db.rollback()
         raise
